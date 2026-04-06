@@ -81,5 +81,12 @@ class HackathonApply(BaseModel):
     teamSize: int
     memberDetails: str
 
+class InternshipApplication(BaseModel):
+    internshipTitle: str
+    company: str
+    linkedinUrl: Optional[str] = None
+    githubUrl: Optional[str] = None
+    skills: List[str]
+    interestReason: str
 
 

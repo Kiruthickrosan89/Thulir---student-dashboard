@@ -117,27 +117,27 @@ function App() {
 
     // Academic Logic
     if (formData.institutionType === 'school') {
-        if (!formData.schoolName) tempErrors.schoolName = "School name required";
-        if (!formData.classGrade) tempErrors.classGrade = "Class required";
-        if (!formData.medium) tempErrors.medium = "Medium required";
-        if (!formData.board) tempErrors.board = "Board required";
-        if (!pinRegex.test(formData.schoolPincode)) tempErrors.schoolPincode = "Valid 6-digit pin required";
+      if (!formData.schoolName) tempErrors.schoolName = "School name required";
+      if (!formData.classGrade) tempErrors.classGrade = "Class required";
+      if (!formData.medium) tempErrors.medium = "Medium required";
+      if (!formData.board) tempErrors.board = "Board required";
+      if (!pinRegex.test(formData.schoolPincode)) tempErrors.schoolPincode = "Valid 6-digit pin required";
     } else if (formData.institutionType === 'college') {
-        if (!formData.isAkshayaStudent) tempErrors.isAkshayaStudent = "Required";
-        if (!formData.collegeName) tempErrors.collegeName = "College name required";
-        if (!formData.degree) tempErrors.degree = "Degree required";
-        if (!formData.department) tempErrors.department = "Department required";
-        if (!formData.currentSemester) tempErrors.currentSemester = "Semester required";
+      if (!formData.isAkshayaStudent) tempErrors.isAkshayaStudent = "Required";
+      if (!formData.collegeName) tempErrors.collegeName = "College name required";
+      if (!formData.degree) tempErrors.degree = "Degree required";
+      if (!formData.department) tempErrors.department = "Department required";
+      if (!formData.currentSemester) tempErrors.currentSemester = "Semester required";
     }
 
     // Family Logic
     if (!formData.familyType) {
-        tempErrors.familyType = "Selection required";
+      tempErrors.familyType = "Selection required";
     } else if (formData.familyType === 'parents') {
-        if (!formData.fatherName) tempErrors.fatherName = "Father's name required";
-        if (!formData.motherName) tempErrors.motherName = "Mother's name required";
+      if (!formData.fatherName) tempErrors.fatherName = "Father's name required";
+      if (!formData.motherName) tempErrors.motherName = "Mother's name required";
     } else {
-        if (!formData.guardianName) tempErrors.guardianName = "Guardian's name required";
+      if (!formData.guardianName) tempErrors.guardianName = "Guardian's name required";
     }
 
     // Address Logic
@@ -149,7 +149,7 @@ function App() {
   };
 
   const fetchUserData = useCallback(async (emailToFetch) => {
-    if (!emailToFetch || !emailToFetch.includes('@')) return; 
+    if (!emailToFetch || !emailToFetch.includes('@')) return;
     try {
       const response = await axios.get(`http://localhost:8000/user/${emailToFetch}`);
       if (response.status === 200) {
@@ -180,12 +180,12 @@ function App() {
 
   const handleInputChange = (field) => (event) => {
     const value = event.target.type === 'checkbox' ? event.target.checked : event.target.value;
-    
+
     // Clear error when field is modified
     if (errors[field]) setErrors(prev => ({ ...prev, [field]: null }));
 
     setFormData(prev => ({ ...prev, [field]: value }));
-    
+
     if (field === 'pincode' && value.length === 6) {
       axios.get(`https://api.postalpincode.in/pincode/${value}`).then(res => {
         if (res.data[0]?.Status === "Success") {
@@ -233,7 +233,7 @@ function App() {
     if (window.confirm("Delete record from database and clear form?")) {
       const emailToDelete = formData.email || localStorage.getItem('userEmail');
       if (emailToDelete) {
-        try { await axios.delete(`http://localhost:8000/user/${emailToDelete}`); } 
+        try { await axios.delete(`http://localhost:8000/user/${emailToDelete}`); }
         catch (error) { console.error("Delete failed."); }
       }
       setFormData(initialFormState);
@@ -251,9 +251,17 @@ function App() {
       const res = await axios.post("http://localhost:8000/submit", formData);
       if (res.status === 200) {
         localStorage.setItem('userEmail', formData.email);
+        localStorage.setItem('email', formData.email);  // ✅ add this line
         alert("Data saved successfully!");
       }
     } catch (e) { alert("Submission failed. Ensure MongoDB is running."); }
+  };
+
+
+  const akshayaCollegeMap = {
+    engineering: "Akshaya College of Engineering and Technology",
+    arts: "Akshaya College of Arts and Science",
+    management: "Akshaya Management College"
   };
 
   return (
@@ -328,7 +336,7 @@ function App() {
                   <TextField label="Pincode *" value={formData.schoolPincode} onChange={handleInputChange('schoolPincode')} error={!!errors.schoolPincode} helperText={errors.schoolPincode} />
                 </FormRow>
                 <FormRow>
-                  <Autocomplete freeSolo options={schoolOptions} value={formData.schoolName} onInputChange={(e, v) => setFormData(p=>({...p, schoolName: v}))} renderInput={(params) => <TextField {...params} label="School Name *" error={!!errors.schoolName} helperText={errors.schoolName} />} />
+                  <Autocomplete freeSolo options={schoolOptions} value={formData.schoolName} onInputChange={(e, v) => setFormData(p => ({ ...p, schoolName: v }))} renderInput={(params) => <TextField {...params} label="School Name *" error={!!errors.schoolName} helperText={errors.schoolName} />} />
                   <TextField select label="Class *" value={formData.classGrade} onChange={handleInputChange('classGrade')} error={!!errors.classGrade} helperText={errors.classGrade}>
                     {classOptions.map(opt => <MenuItem key={opt} value={opt}>{opt}</MenuItem>)}
                   </TextField>
@@ -343,33 +351,63 @@ function App() {
             ) : formData.institutionType === 'college' ? (
               <>
                 <Box sx={{ mb: 2 }}>
-                  <Typography color={errors.isAkshayaStudent ? "error" : "inherit"}>Are you an Akshaya Student? *</Typography>
-                  <RadioGroup row value={formData.isAkshayaStudent} onChange={handleInputChange('isAkshayaStudent')}>
+                  <Typography>Are you an Akshaya Student? *</Typography>
+
+                  <RadioGroup
+                    row
+                    value={formData.isAkshayaStudent}
+                    onChange={handleInputChange('isAkshayaStudent')}
+                  >
                     <FormControlLabel value="yes" control={<Radio />} label="Yes" />
                     <FormControlLabel value="no" control={<Radio />} label="No" />
                   </RadioGroup>
                 </Box>
+
+                {/* SHOW DROPDOWN IF YES */}
+                {formData.isAkshayaStudent === 'yes' && (
+                  <FormRow>
+                    <TextField
+                      select
+                      label="Select College Type *"
+                      value={formData.akshayaCollegeType}
+                      onChange={(e) => {
+                        const type = e.target.value;
+
+                        setFormData(prev => ({
+                          ...prev,
+                          akshayaCollegeType: type,
+                          collegeName: akshayaCollegeMap[type]
+                        }));
+                      }}
+                    >
+                      <MenuItem value="engineering">Engineering</MenuItem>
+                      <MenuItem value="arts">Arts & Science</MenuItem>
+                      <MenuItem value="management">Management</MenuItem>
+                    </TextField>
+                  </FormRow>
+                )}
+
                 <FormRow>
-                    <TextField label="Country" value={formData.collegeCountry} onChange={handleInputChange('collegeCountry')} />
-                    <TextField label="State" value={formData.collegeState} onChange={handleInputChange('collegeState')} />
-                    <TextField label="Pincode" value={formData.collegePincode} onChange={handleInputChange('collegePincode')} />
+                  <TextField label="Country" value={formData.collegeCountry} onChange={handleInputChange('collegeCountry')} />
+                  <TextField label="State" value={formData.collegeState} onChange={handleInputChange('collegeState')} />
+                  <TextField label="Pincode" value={formData.collegePincode} onChange={handleInputChange('collegePincode')} />
                 </FormRow>
                 <FormRow>
-                    <Autocomplete freeSolo options={collegeOptions} value={formData.collegeName} onInputChange={(e, v) => setFormData(p=>({...p, collegeName: v}))} renderInput={(params) => <TextField {...params} label="College Name *" error={!!errors.collegeName} helperText={errors.collegeName} />} />
-                    <TextField label="Degree *" value={formData.degree} onChange={handleInputChange('degree')} error={!!errors.degree} helperText={errors.degree} />
-                    <TextField label="Department *" value={formData.department} onChange={handleInputChange('department')} error={!!errors.department} helperText={errors.department} />
+                  <Autocomplete freeSolo options={collegeOptions} value={formData.collegeName} onInputChange={(e, v) => setFormData(p => ({ ...p, collegeName: v }))} renderInput={(params) => <TextField {...params} label="College Name *" error={!!errors.collegeName} helperText={errors.collegeName} />} />
+                  <TextField label="Degree *" value={formData.degree} onChange={handleInputChange('degree')} error={!!errors.degree} helperText={errors.degree} />
+                  <TextField label="Department *" value={formData.department} onChange={handleInputChange('department')} error={!!errors.department} helperText={errors.department} />
                 </FormRow>
                 <FormRow>
-                    <TextField select label="Current Semester *" value={formData.currentSemester} onChange={handleInputChange('currentSemester')} error={!!errors.currentSemester} helperText={errors.currentSemester}>
-                        {[1,2,3,4,5,6,7,8].map(s => <MenuItem key={s} value={s}>Semester {s}</MenuItem>)}
-                    </TextField>
-                    <TextField select label="Start Year" value={formData.startYear} onChange={handleInputChange('startYear')}>
-                        {years.map(y => <MenuItem key={y} value={y}>{y}</MenuItem>)}
-                    </TextField>
+                  <TextField select label="Current Semester *" value={formData.currentSemester} onChange={handleInputChange('currentSemester')} error={!!errors.currentSemester} helperText={errors.currentSemester}>
+                    {[1, 2, 3, 4, 5, 6, 7, 8].map(s => <MenuItem key={s} value={s}>Semester {s}</MenuItem>)}
+                  </TextField>
+                  <TextField select label="Start Year" value={formData.startYear} onChange={handleInputChange('startYear')}>
+                    {years.map(y => <MenuItem key={y} value={y}>{y}</MenuItem>)}
+                  </TextField>
                 </FormRow>
               </>
             ) : <Typography color="textSecondary">Select Institution Type above to reveal details.</Typography>}
-            
+
             {formData.institutionType && (
               <FormRow>
                 <TextField select label="Stay Type" value={formData.stayType} onChange={handleInputChange('stayType')}>
@@ -465,17 +503,17 @@ function App() {
           <SectionHeader title="5. Languages Known" />
           <CardContent sx={{ p: 3 }}>
             <FormRow sx={{ alignItems: 'center' }}>
-                <Typography sx={{ width: 100, fontWeight: 'bold' }}>English</Typography>
-                <FormControlLabel control={<Checkbox checked={formData.langEnglishRead} onChange={handleInputChange('langEnglishRead')} />} label="Read" />
-                <FormControlLabel control={<Checkbox checked={formData.langEnglishWrite} onChange={handleInputChange('langEnglishWrite')} />} label="Write" />
-                <FormControlLabel control={<Checkbox checked={formData.langEnglishSpeak} onChange={handleInputChange('langEnglishSpeak')} />} label="Speak" />
+              <Typography sx={{ width: 100, fontWeight: 'bold' }}>English</Typography>
+              <FormControlLabel control={<Checkbox checked={formData.langEnglishRead} onChange={handleInputChange('langEnglishRead')} />} label="Read" />
+              <FormControlLabel control={<Checkbox checked={formData.langEnglishWrite} onChange={handleInputChange('langEnglishWrite')} />} label="Write" />
+              <FormControlLabel control={<Checkbox checked={formData.langEnglishSpeak} onChange={handleInputChange('langEnglishSpeak')} />} label="Speak" />
             </FormRow>
             <Divider sx={{ my: 1 }} />
             <FormRow sx={{ alignItems: 'center' }}>
-                <Typography sx={{ width: 100, fontWeight: 'bold' }}>Tamil</Typography>
-                <FormControlLabel control={<Checkbox checked={formData.langTamilRead} onChange={handleInputChange('langTamilRead')} />} label="Read" />
-                <FormControlLabel control={<Checkbox checked={formData.langTamilWrite} onChange={handleInputChange('langTamilWrite')} />} label="Write" />
-                <FormControlLabel control={<Checkbox checked={formData.langTamilSpeak} onChange={handleInputChange('langTamilSpeak')} />} label="Speak" />
+              <Typography sx={{ width: 100, fontWeight: 'bold' }}>Tamil</Typography>
+              <FormControlLabel control={<Checkbox checked={formData.langTamilRead} onChange={handleInputChange('langTamilRead')} />} label="Read" />
+              <FormControlLabel control={<Checkbox checked={formData.langTamilWrite} onChange={handleInputChange('langTamilWrite')} />} label="Write" />
+              <FormControlLabel control={<Checkbox checked={formData.langTamilSpeak} onChange={handleInputChange('langTamilSpeak')} />} label="Speak" />
             </FormRow>
             <Divider sx={{ my: 1 }} />
             <FormRow sx={{ alignItems: 'center' }}>

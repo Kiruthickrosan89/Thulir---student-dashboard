@@ -9,10 +9,20 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import theme from "./theme";
 import Dashboard from "./dashboard";
 import Profile from "./Profile.jsx";
-import { ApplicationsListPage, GrantsPage, FundingPage, ApplicationDetailPage, ApplicationModal } from "./MyApplications";
+// import  from "./MyApplications";
 import StudentNetwork from "./studentNetwork.jsx";
 import Internships from "./pages/Career/Internships";
-import ApplyForm from './pages/Career/IntershipApplyForm.jsx';
+
+
+// Network imports
+
+import { DashboardProvider, DashboardContext } from "./network/context/DashboardContext.jsx";
+import MentorshipPage from "./network/Mentorship.jsx";
+import StudentNetworkPage from "./network/StudentNetwork.jsx";
+import ForumPage from "./network/Forum.jsx";
+import ItemDetail from "./network/ItemDetail.jsx";
+
+import IntershipApplyForm from "./pages/Career/IntershipApplyForm.jsx";
 import StartupProjects from "./pages/Career/Projects.jsx";
 import ProjectApplyForm from './pages/Career/ProjectApplyForm';
 import ProjectDetail from "./pages/Career/ProjectDetail";
@@ -20,11 +30,21 @@ import PartTimeJobs from "./pages/Career/PartTimeJobs";
 import JobDetail from "./pages/Career/JobDetail";
 import JobApplyForm from './pages/Career/JobApplyForm';
 import InternshipDetail from "./pages/Career/InternshipDetail";
-import { MyCourses, AdditionalSkills, Certifications } from "./learning.jsx";
+// import { MyCourses, AdditionalSkills, Certifications } from "./learning.jsx";
 
 // CORRECTED IMPORTS
 import { HackathonsPage } from "./CompetitionsHackathons/Hackathon.jsx";
-import { CompetitionsPage } from "./CompetitionsHackathons/competition.jsx";
+import { CompetitionsPage } from "./CompetitionsHackathons/Competition.jsx";
+
+
+import MyCourses from "./Learning/MyCourses.jsx";
+import AdditionalSkills from "./Learning/AdditionalSkills.jsx";
+import Certifications from "./Learning/Certifications.jsx";
+
+// import ApplicationsListPage from "./MyApplication.jsx/IdeaRegistry.jsx";
+import ApplicationsListPage from "./MyApplication.jsx/IdeaRegistry.jsx";
+import FundingPage from "./MyApplication.jsx/Funding";
+import GrantsPage from "./MyApplication.jsx/Grants";
 
 const drawerWidth = 280;
 
@@ -33,7 +53,7 @@ const menuStructure = [
   { text: "Profile", icon: <Person />, type: "single", path: "/profile" },
   { text: "Learning", icon: <School />, type: "nested", children: [{ text: "My Courses", path: "/learning/my-courses" }, { text: "Skill Development", path: "/learning/skills" }, { text: "Certifications", path: "/learning/certifications" }] },
   { text: "Career", icon: <Work />, type: "nested", children: [{ text: "Internships", path: "/career/internships" }, { text: "Projects", path: "/career/startups" }, { text: "Part-time Jobs", path: "/career/jobs" }] },
-  { text: 'Applications', icon: <Folder />, type: "nested", children: [{ text: "My Applications", path: "/applications/list" }, { text: "Student Grants", path: "/applications/grants" }, { text: "Project Funding", path: "/applications/funding" }] },
+  { text: 'Applications', icon: <Folder />, type: "nested", children: [{ text: "Ideology", path: "/applications/list" }, { text: "Student Grants", path: "/applications/grants" }, { text: "Project Funding", path: "/applications/funding" }] },
   { text: "Competitions", icon: <EmojiEvents />, type: "nested", children: [{ text: "Hackathons", path: "/competitions/hackathons" }, { text: "Competitions", path: "/competitions/list" }] },
   { text: "Network", icon: <Groups />, type: "nested", children: [{ text: "Mentorship", path: "/network/mentorship" }, { text: "Events", path: "/network/events" }, { text: "Discussion Forum", path: "/network/forum" }] },
   { text: "Settings", icon: <Settings />, type: "single", path: "/settings" },
@@ -105,7 +125,7 @@ export default function App() {
               <Route path="/learning/certifications" element={<Certifications skillCertificates={skillEntries} />} />
               <Route path="/learning/skills" element={<AdditionalSkills entries={skillEntries} onAddSkill={addSkill} />} />
               <Route path="/career/internships" element={<Internships />} />
-              <Route path="/apply/:id" element={<ApplyForm />} />
+              {/* <Route path="/apply/:id" element={<IntershipApplyForm/>} /> */}
               <Route path="/project-apply/:id" element={<ProjectApplyForm />} />
               <Route path="/internship/:id" element={<InternshipDetail />} />
               <Route path="/career/startups" element={<StartupProjects />} />
@@ -118,14 +138,39 @@ export default function App() {
               <Route path="/applications/funding" element={<FundingPage setSelectedItem={setSelectedItem} setViewState={setViewState} />} />
               <Route path="/competitions/hackathons" element={<HackathonsPage />} />
               <Route path="/competitions/list" element={<CompetitionsPage />} />
-              <Route path="/network/mentorship" element={<StudentNetwork initialView="Mentorship" />} />
-              <Route path="/network/events" element={<StudentNetwork initialView="Events" />} />
-              <Route path="/network/forum" element={<StudentNetwork initialView="Discussion Forum" />} />
-            </Routes>
-            {(viewState === 'apply' || viewState === 'request') && <ApplicationModal viewState={viewState} setViewState={setViewState} selectedItem={selectedItem} />}
+              <Route path="/network/mentorship" element={
+              <DashboardProvider initialView="Mentorship">
+                <NetworkContent />
+              </DashboardProvider>
+              } />
+            <Route path="/network/events" element={
+              <DashboardProvider initialView="Events">
+                <NetworkContent />
+              </DashboardProvider>
+            } />
+            <Route path="/network/forum" element={
+              <DashboardProvider initialView="Discussion Forum">
+                <NetworkContent />
+              </DashboardProvider>
+            } />
+              </Routes>
+             setViewState={setViewState} selectedItem={selectedItem} 
           </Box>
         </Box>
       </Router>
     </ThemeProvider>
   );
 }
+
+import { useContext } from "react";
+
+const NetworkContent = () => {
+  const { currentView, selectedItem } = useContext(DashboardContext);
+  if (selectedItem) return <ItemDetail />;
+  switch (currentView) {
+    case "Mentorship": return <MentorshipPage />;
+    case "Student Network": return <StudentNetworkPage />;
+    case "Discussion Forum": return <ForumPage />;
+    default: return <MentorshipPage />;
+  }
+};

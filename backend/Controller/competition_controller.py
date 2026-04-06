@@ -1,4 +1,3 @@
-
 from configuration import collection, competition_collection  # Import both
 from models.competition_model import save_competition_application
 

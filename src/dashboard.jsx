@@ -1,117 +1,170 @@
 import React from 'react';
-import { 
-  Box, Typography, Grid, Card, Stack, Avatar, LinearProgress, Container 
+import {
+  Box, Typography, Grid, Card, Stack, Avatar,
+  LinearProgress, Container,
+  Table, TableBody, TableCell, TableContainer,
+  TableHead, TableRow, Paper
 } from '@mui/material';
+
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium';
 import SchoolIcon from '@mui/icons-material/School';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
-import RocketLaunchIcon from '@mui/icons-material/RocketLaunch'; // For Entrepreneurship
+import GroupsIcon from '@mui/icons-material/Groups';
+
+import { useNavigate } from 'react-router-dom';
+
+import {
+  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer
+} from 'recharts';
 
 const StudentDashboard = () => {
-  // Enhanced Mock data
- const stats = [
-  { title: 'Projects', path: '/projects', count: 12, total: 15, icon: <AssignmentIcon fontSize="large" />, color: '#1a3e2f' },
-  { title: 'Internships', path: '/internships', count: 2, total: 3, icon: <WorkspacePremiumIcon fontSize="large" />, color: '#1a3e2f' },
-  { title: 'Courses', path: '/courses', count: 8, total: 10, icon: <SchoolIcon fontSize="large" />, color: '#1a3e2f' },
-  { title: 'Hackathons', path: '/hackathons', count: 5, total: 8, icon: <EmojiEventsIcon fontSize="large" />, color: '#1a3e2f' },
-  { title: 'Grants', path: '/grants', count: 1, total: 2, icon: <AccountBalanceWalletIcon fontSize="large" />, color: '#1a3e2f' },
-  { title: 'Entrepreneur', path: '/entrepreneur', count: 3, total: 5, icon: <RocketLaunchIcon fontSize="large" />, color: '#1a3e2f', isBig: true },
-];
+
+  const navigate = useNavigate();
+
+  const stats = [
+    { title: 'Projects', path: '/career/startups', count: 12, total: 15, icon: <AssignmentIcon />, color: '#1a3e2f' },
+    { title: 'Internships', path: '/career/internships', count: 2, total: 3, icon: <WorkspacePremiumIcon />, color: '#1a3e2f' },
+    { title: 'Courses', path: '/learning/my-courses', count: 8, total: 10, icon: <SchoolIcon />, color: '#1a3e2f' },
+    { title: 'Hackathons', path: '/competitions/hackathons', count: 5, total: 8, icon: <EmojiEventsIcon />, color: '#1a3e2f' },
+    { title: 'Grants', path: '/applications/grants', count: 1, total: 2, icon: <AccountBalanceWalletIcon />, color: '#1a3e2f' },
+    { title: 'Network', path: '/network/mentorship', count: 4, total: 10, icon: <GroupsIcon />, color: '#1a3e2f' },
+  ];
+
+  const chartData = stats.map(item => ({
+    name: item.title,
+    completed: item.count
+  }));
 
   return (
-    <Box sx={{ 
-      py: 10, 
-      backgroundColor: '#f4f7f5', 
-      minHeight: '100vh',
-      position: 'relative',
-      overflow: 'hidden',
-      '&::before': {
-        content: '""',
-        position: 'absolute',
-        top: 0, left: 0, right: 0, bottom: 0,
-        opacity: 0.5,
-        
-      }
-    }}>
-      <Container maxWidth="lg" sx={{ position: 'relative', zIndex: 1 }}>
-      
+    <Box sx={{ py: 6, backgroundColor: '#f4f7f5', minHeight: '100vh' }}>
+      <Container maxWidth="lg">
 
-        <Grid container spacing={1}>
+        {/* ================= CARDS ================= */}
+        <Grid container spacing={4}>
           {stats.map((item, index) => {
             const progress = (item.count / item.total) * 100;
-            
+
             return (
-              <Grid item xs={12} md={item.isBig ? 8 : 4} sm={item.isBig ? 12 : 6} key={index}>
-                <Card sx={{ 
-      
-                  p: 5, // Larger padding for "filled" look
-                  height: '100%',
-                  borderRadius: 8, 
-                  backgroundColor: 'rgba(255, 255, 255, 0.85)',
-                  backdropFilter: 'blur(12px)',
-                  border: '1px solid rgba(255, 255, 255, 0.4)',
-                  boxShadow: '0 25px 50px -12px rgba(26, 62, 47, 0.12)',
-                  transition: 'all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
-                  '&:hover': { 
-                    transform: 'translateY(-10px)',
-                    boxShadow: '0 40px 60px -15px rgba(26, 62, 47, 0.2)',
-                    borderColor: '#1a3e2f'
-                  }
-                }}>
-                  <Stack direction="row" spacing={3} alignItems="center" sx={{ mb: 4 }}>
-                    <Avatar sx={{ 
-                      bgcolor: item.color, 
-                      width: 72, 
-                      height: 72,
-                      boxShadow: `0 12px 20px ${item.color}44` 
-                    }}>
+              <Grid item xs={12} sm={6} md={4} key={index}>
+                <Card
+                  onClick={() => navigate(item.path)}
+                  sx={{
+                    p: 4,  // 🔥 bigger padding
+                    height: 200, // 🔥 fixed medium height
+                    cursor: 'pointer',
+                    borderRadius: 5,
+                    background: 'linear-gradient(135deg, #ffffff, #f1f7f4)',
+                    boxShadow: '0 15px 35px rgba(0,0,0,0.1)',
+                    transition: '0.3s',
+                    '&:hover': {
+                      transform: 'translateY(-8px)',
+                      boxShadow: '0 25px 45px rgba(0,0,0,0.15)'
+                    }
+                  }}
+                >
+                  <Stack direction="row" spacing={3} alignItems="center">
+                    <Avatar sx={{ bgcolor: item.color, width: 60, height: 60 }}>
                       {item.icon}
                     </Avatar>
+
                     <Box>
-                      <Typography variant="h4" sx={{ fontWeight: 900, color: '#1a3e2f' }}>
+                      <Typography variant="h4" fontWeight="bold">
                         {item.count}
                       </Typography>
-                      <Typography variant="subtitle1" sx={{ color: '#5c7368', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px' }}>
+                      <Typography variant="subtitle2" color="text.secondary">
                         {item.title}
                       </Typography>
                     </Box>
                   </Stack>
 
-                  <Box sx={{ mb: 2 }}>
-                    <Stack direction="row" justifyContent="space-between" sx={{ mb: 1.5 }}>
-                      <Typography variant="body2" sx={{ fontWeight: 800, color: '#1a3e2f' }}>
-                        Mastery Level
-                      </Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 800, color: '#1a3e2f' }}>
-                        {Math.round(progress)}%
-                      </Typography>
-                    </Stack>
-                    <LinearProgress 
-                      variant="determinate" 
-                      value={progress} 
-                      sx={{ 
-                        height: 12, 
-                        borderRadius: 6, 
-                        bgcolor: 'rgba(26, 62, 47, 0.08)',
+                  {/* Progress */}
+                  <Box sx={{ mt: 3 }}>
+                    <LinearProgress
+                      variant="determinate"
+                      value={progress}
+                      sx={{
+                        height: 10,
+                        borderRadius: 5,
                         '& .MuiLinearProgress-bar': {
-                          bgcolor: item.color,
-                          borderRadius: 6,
-                          backgroundImage: 'linear-gradient(90deg, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 100%)'
+                          backgroundColor: '#1a3e2f'
                         }
                       }}
                     />
+                    <Typography variant="caption">
+                      {Math.round(progress)}% completed
+                    </Typography>
                   </Box>
-                  
-                  <Typography variant="body2" sx={{ color: '#99aba1', fontWeight: 500 }}>
-                    Projected Goal: {item.total} {item.title} for this semester
-                  </Typography>
+
                 </Card>
               </Grid>
             );
           })}
         </Grid>
+
+        {/* ================= GRAPH ================= */}
+        <Box sx={{ mt: 7 }}>
+          <Typography variant="h5" fontWeight="bold" mb={2}>
+            Performance Overview
+          </Typography>
+
+          <Card sx={{ p: 3, borderRadius: 5 }}>
+            <ResponsiveContainer width="100%" height={300}>
+              <BarChart data={chartData}>
+                <XAxis dataKey="name" stroke="#1a3e2f" />
+                <YAxis stroke="#1a3e2f" />
+                <Tooltip />
+                <Bar dataKey="completed" fill="#1a3e2f" /> {/* ✅ GREEN */}
+              </BarChart>
+            </ResponsiveContainer>
+          </Card>
+        </Box>
+
+        {/* ================= TABLE ================= */}
+        <Box sx={{ mt: 7 }}>
+          <Typography variant="h5" fontWeight="bold" mb={2}>
+            Summary
+          </Typography>
+
+          <TableContainer component={Paper} sx={{
+            borderRadius: 5,
+            boxShadow: '0 10px 25px rgba(0,0,0,0.1)'
+          }}>
+            <Table>
+
+              <TableHead sx={{ backgroundColor: '#1a3e2f' }}>
+                <TableRow>
+                  <TableCell sx={{ color: 'white' }}>Category</TableCell>
+                  <TableCell sx={{ color: 'white' }}>Completed</TableCell>
+                  <TableCell sx={{ color: 'white' }}>Total</TableCell>
+                  <TableCell sx={{ color: 'white' }}>Status</TableCell>
+                </TableRow>
+              </TableHead>
+
+              <TableBody>
+                {stats.map((item, index) => (
+                  <TableRow
+                    key={index}
+                    hover
+                    sx={{
+                      '&:hover': { backgroundColor: '#f1f7f4' }
+                    }}
+                  >
+                    <TableCell>{item.title}</TableCell>
+                    <TableCell>{item.count}</TableCell>
+                    <TableCell>{item.total}</TableCell>
+                    <TableCell>
+                      {item.count === item.total ? "✅ Completed" : "⏳ In Progress"}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+
+            </Table>
+          </TableContainer>
+        </Box>
+
       </Container>
     </Box>
   );
